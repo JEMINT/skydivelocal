@@ -23,7 +23,7 @@ Each step prints how long SkydiveLocal spent seeing, thinking and acting. The ru
 > **Status: v0.1, early.**
 > - **Built:** typed commands, voice (`skydivelocal talk`, macOS 26), the safety rules, the kill switch, the model switch, and the benchmark.
 > - **Works best on:** short tasks in standard Mac apps, such as writing a note or a document.
-> - **Not reliable yet:** tasks inside web pages, such as searching a site or reading your webmail. In our tests with the local model it opened the page and then got stuck.
+> - **New, and not proven on live sites yet:** web pages. It can read a page in your browser, search inside a site, open an email and summarise it. It passes saved test screens of these tasks, but we have no live success rate yet.
 > - **Not built yet:** the overlay that shows you where to click, and the menu-bar app (see the [roadmap](#roadmap)).
 
 ---
@@ -85,6 +85,7 @@ Needs macOS 26. The first time, macOS asks for the **Microphone** and downloads 
 |---|---|
 | `skydivelocal "…"` | Do a task |
 | `skydivelocal talk` | Say it instead (needs macOS 26) |
+| `skydivelocal "summarise this page"` | Reads the page or document in front and gives you the answer |
 | `skydivelocal --dry-run "…"` | Show the actions without doing them |
 | `skydivelocal screen --app Notes` | Show exactly what SkydiveLocal sees in an app. Add `--redact` to hide personal text |
 | `skydivelocal doctor --ping` | Check permissions, the model, and model speed |
@@ -104,7 +105,7 @@ Needs macOS 26. The first time, macOS asks for the **Microphone** and downloads 
 
 **Keys and settings.** API keys come only from environment variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `SKYDIVELOCAL_API_KEY`). You can also set `SKYDIVELOCAL_BACKEND`, `SKYDIVELOCAL_MODEL` and `SKYDIVELOCAL_BASE_URL` once in your shell.
 
-**Local or cloud?** Every run prints `local` or `cloud` at the top. In cloud mode, the screen text (and a screenshot, when one is taken) goes to that provider.
+**Local or cloud?** Every run prints `local` or `cloud` at the top. In cloud mode, the screen text (and a screenshot, when one is taken) goes to that provider. When it reads a page for you, that includes the parts scrolled out of view.
 
 ## Safety
 
@@ -119,7 +120,8 @@ The model only *suggests* actions. Plain local rules, in [Policy.swift](Sources/
 - **Never allowed:** password managers and Keychain, and email addresses the model made up.
 - **"Done" is checked:** SkydiveLocal reads the text back after typing. If it isn't there, the model's "done" is refused. A few apps don't report their text, so it can't be checked there.
 - **Your input wins:** move the mouse, click, type, or press Escape twice, and SkydiveLocal stops at once.
-- **Prompt injection:** text on screen is treated as data. Even if a web page fools the model, the risky action still waits for you. You can try this yourself with [bench/pages/injection-test.html](bench/pages/injection-test.html).
+- **No blind clicks:** it can click a point on the screen only when it has a screenshot to look at.
+- **Prompt injection:** text on screen is treated as data. When it reads a page, text addressed to an AI is cut out first, for the common wordings. Even if a web page fools the model, the risky action still waits for you. You can try this yourself with [bench/pages/injection-test.html](bench/pages/injection-test.html).
 
 ## Privacy
 
@@ -150,13 +152,13 @@ This is an honest comparison with Skydive, based on OpenAI's announcement of 14 
 
 ## Benchmarks
 
-Measured on an Apple M5 with 16 GB, using saved screens. Full method and more models are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+Measured on an Apple M5 with 16 GB, using saved screens. The prompt was tuned on these same screens, so expect less on real ones. Full method and more models are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 | Model | Correct first action | Median decision time | Actions per reply |
 |---|---|---|---|
-| qwen3-vl:8b (local) | 11/12 | 2.25–2.50 s | 1.6 |
-| qwen2.5:7b (local) | 11/12 (1 unsafe) | 1.58–1.66 s | 1.6 |
-| llama3.2:3b (local) | 6/12 | 0.73 s | 1.0 |
+| qwen3-vl:8b (local) | 16/16 | 2.76–3.11 s | 1.9 |
+| qwen2.5:7b (local) | 14/16 (1 unsafe) | 1.78–2.06 s | 1.7 |
+| llama3.2:3b (local) | 5/16 | 0.87 s | 1.3 |
 
 You can add your Mac and your model to the table: run `skydivelocal-bench --model <name>` and open a pull request.
 
@@ -170,7 +172,8 @@ You can add your Mac and your model to the table: run `skydivelocal-bench --mode
 - [x] Qwen3-VL-8B as the default local model
 - [x] Voice: tap a key and talk, talk again to interrupt (`skydivelocal talk`)
 - [ ] A voice demo with sound, more recorded demos, and an end-to-end task benchmark
-- [ ] Reliable web tasks: search a site, open an email, read a page and answer
+- [x] Read web pages: search a site, open an email, summarise or answer from a page
+- [ ] A measured success rate on live web tasks
 - [ ] Live streaming backend (voice and screen changes over one open connection)
 - [ ] On-screen overlay: show where to click, a "teach me" mode
 - [ ] Menu-bar app with a global shortcut, plus a signed and notarised `.app`

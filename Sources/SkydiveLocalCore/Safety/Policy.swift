@@ -108,7 +108,7 @@ public struct SafetyPolicy: Sendable {
 
         case .press, .click:
             if let t = target, t.role == "password field" { return .confirm("use a password field in \(app)") }
-            if let word = riskyWord(in: target?.label) {
+            if let word = riskyWord(in: target?.label), !Self.isContent(target) {
                 return .confirm("press \"\(target!.label)\" (\(word)) in \(app)")
             }
             if sensitive { return .confirm("click in \(app)") }
@@ -129,7 +129,7 @@ public struct SafetyPolicy: Sendable {
             if chat && (norm == "return" || norm == "cmd+return") { return .confirm("send a message in \(app)") }
             return .allow
 
-        case .scroll:
+        case .scroll, .read:      // `read` in a blocked app was refused above
             return .allow
 
         default:
@@ -139,6 +139,13 @@ public struct SafetyPolicy: Sendable {
 
     func isBlocked(_ app: String) -> Bool {
         blockedApps.contains { $0.caseInsensitiveCompare(app) == .orderedSame }
+    }
+
+    /// An email in a list, such as "Shop · Your order has shipped", is something to open, not a
+    /// "place order" button. Short rows, such as "Delete account", still count as controls.
+    static func isContent(_ target: ElementInfo?) -> Bool {
+        guard let target, target.role == "row" else { return false }
+        return target.label.split(whereSeparator: \.isWhitespace).count > 4
     }
 
     /// Whole-word match, so "Sender" or "Postcode" don't trigger it.

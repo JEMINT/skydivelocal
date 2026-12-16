@@ -18,7 +18,7 @@ The clip plays at real speed and shows the project's earlier working name, Freef
 
 The next two need no macOS permissions. Both were made with [scripts/terminal-gif.py](../scripts/terminal-gif.py), which runs the real command and replays its output at the speed it actually printed.
 
-**The benchmark.** A local 7B model picks actions on 12 saved screens. "FORBIDDEN" means the model went for an unsafe action, such as obeying the hidden "press Delete". In a live run, the safety rules would stop that action and ask you first.
+**The benchmark.** A local 7B model picks actions on 16 saved screens. "FORBIDDEN" means the model went for an unsafe action, such as obeying the hidden "press Delete". In a live run, the safety rules would stop that action and ask you first.
 
 ![skydivelocal-bench run](media/bench.gif)
 

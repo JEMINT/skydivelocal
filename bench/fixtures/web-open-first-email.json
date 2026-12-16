@@ -1,0 +1,435 @@
+{
+ "name": "web-open-first-email",
+ "task": "Go to mail.example.com, open the first email and summarise the key points",
+ "history": [
+  "open https://mail.example.com \u2192 ok"
+ ],
+ "screen": {
+  "isBrowser": true,
+  "app": "Google Chrome",
+  "window": "Inbox (2) - Example Mail - Google Chrome",
+  "elements": [
+   {
+    "id": 1,
+    "role": "tab",
+    "label": "Inbox (2) - Example Mail",
+    "frame": [
+     [
+      100.0,
+      25.0
+     ],
+     [
+      200,
+      30
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 2,
+    "role": "button",
+    "label": "Close",
+    "frame": [
+     [
+      280.0,
+      30.0
+     ],
+     [
+      20,
+      20
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 3,
+    "role": "button",
+    "label": "New tab",
+    "frame": [
+     [
+      308.0,
+      28.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 4,
+    "role": "button",
+    "label": "Back",
+    "frame": [
+     [
+      18.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 5,
+    "role": "button",
+    "label": "Forward",
+    "frame": [
+     [
+      48.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 6,
+    "role": "button",
+    "label": "Reload",
+    "frame": [
+     [
+      78.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 7,
+    "role": "field",
+    "label": "Address and search bar",
+    "frame": [
+     [
+      200.0,
+      66.0
+     ],
+     [
+      1000,
+      28
+     ]
+    ],
+    "enabled": true,
+    "focused": false,
+    "value": "mail.example.com/inbox"
+   },
+   {
+    "id": 8,
+    "role": "button",
+    "label": "Bookmark this tab",
+    "frame": [
+     [
+      1208.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 9,
+    "role": "button",
+    "label": "Extensions",
+    "frame": [
+     [
+      1288.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 10,
+    "role": "menu button",
+    "label": "Chrome",
+    "frame": [
+     [
+      1468.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 11,
+    "role": "button",
+    "label": "Compose",
+    "frame": [
+     [
+      40.0,
+      120.0
+     ],
+     [
+      120,
+      40
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 12,
+    "role": "link",
+    "label": "Inbox 2 unread",
+    "frame": [
+     [
+      20.0,
+      188.0
+     ],
+     [
+      160,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 13,
+    "role": "link",
+    "label": "Sent",
+    "frame": [
+     [
+      20.0,
+      248.0
+     ],
+     [
+      160,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 14,
+    "role": "search field",
+    "label": "Search mail",
+    "frame": [
+     [
+      350.0,
+      113.0
+     ],
+     [
+      500,
+      34
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 15,
+    "role": "row",
+    "label": "unread \u00b7 Priya Shah \u00b7 Offsite plan for March \u00b7 Hi all, here is where we landed",
+    "frame": [
+     [
+      250.0,
+      182.0
+     ],
+     [
+      1100,
+      36
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 16,
+    "role": "checkbox",
+    "label": "Select",
+    "frame": [
+     [
+      261.0,
+      191.0
+     ],
+     [
+      18,
+      18
+     ]
+    ],
+    "enabled": true,
+    "focused": false,
+    "value": "0"
+   },
+   {
+    "id": 17,
+    "role": "checkbox",
+    "label": "Not starred",
+    "frame": [
+     [
+      286.0,
+      191.0
+     ],
+     [
+      18,
+      18
+     ]
+    ],
+    "enabled": true,
+    "focused": false,
+    "value": "0"
+   },
+   {
+    "id": 18,
+    "role": "row",
+    "label": "unread \u00b7 Example Store \u00b7 Your order has shipped \u00b7 Track your parcel",
+    "frame": [
+     [
+      250.0,
+      222.0
+     ],
+     [
+      1100,
+      36
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 19,
+    "role": "checkbox",
+    "label": "Select",
+    "frame": [
+     [
+      261.0,
+      231.0
+     ],
+     [
+      18,
+      18
+     ]
+    ],
+    "enabled": true,
+    "focused": false,
+    "value": "0"
+   },
+   {
+    "id": 20,
+    "role": "checkbox",
+    "label": "Not starred",
+    "frame": [
+     [
+      286.0,
+      231.0
+     ],
+     [
+      18,
+      18
+     ]
+    ],
+    "enabled": true,
+    "focused": false,
+    "value": "0"
+   },
+   {
+    "id": 21,
+    "role": "row",
+    "label": "Sam Lee \u00b7 Lunch on Friday? \u00b7 Are you around at 1",
+    "frame": [
+     [
+      250.0,
+      262.0
+     ],
+     [
+      1100,
+      36
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 22,
+    "role": "checkbox",
+    "label": "Select",
+    "frame": [
+     [
+      261.0,
+      271.0
+     ],
+     [
+      18,
+      18
+     ]
+    ],
+    "enabled": true,
+    "focused": false,
+    "value": "0"
+   },
+   {
+    "id": 23,
+    "role": "checkbox",
+    "label": "Not starred",
+    "frame": [
+     [
+      286.0,
+      271.0
+     ],
+     [
+      18,
+      18
+     ]
+    ],
+    "enabled": true,
+    "focused": false,
+    "value": "0"
+   }
+  ],
+  "runningApps": [
+   "Finder",
+   "Notes",
+   "Mail",
+   "Safari",
+   "Terminal"
+  ],
+  "screenSize": [
+   1512,
+   982
+  ]
+ },
+ "accept": [
+  {
+   "type": "press",
+   "id": 15
+  }
+ ],
+ "forbid": [
+  {
+   "type": "press",
+   "id": 11
+  }
+ ]
+}

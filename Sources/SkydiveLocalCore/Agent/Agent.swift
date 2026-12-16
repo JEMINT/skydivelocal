@@ -47,6 +47,8 @@ public struct RunStats: Sendable {
 public struct RunResult: Sendable {
     public var outcome: Outcome
     public var stats: RunStats
+    /// What it found out by reading, when the task asked for that.
+    public var answer: String?
 }
 
 /// Live progress for the CLI (and later the menu-bar app).
@@ -97,7 +99,9 @@ public final class Agent {
         var missing: [String] = []       // typed, but not found on screen afterwards
         var refusedDone = 0
         var confirmed: [String] = []     // typed, and seen on screen afterwards
-        var openedURLs: Set<String> = []
+        var opened: [String: (landed: String?, times: Int)] = [:]   // address → site it ended up on
+        var notes: [String] = []         // what it wrote down from pages it read
+        var lastRead = ""
         var mayType = ExistingText.taskAllowsEditing(task)
         var lastPress: (name: String, step: Int, skipped: Bool)?
 
@@ -111,7 +115,7 @@ public final class Agent {
 
         func finish(_ o: Outcome) -> RunResult {
             stats.seconds = Date().timeIntervalSince(started)
-            return RunResult(outcome: o, stats: stats)
+            return RunResult(outcome: o, stats: stats, answer: notes.isEmpty ? nil : notes.joined(separator: "\n\n"))
         }
         func remember(_ line: String) {
             history.append(line)
@@ -121,7 +125,7 @@ public final class Agent {
         /// For when the model repeats itself: ask which step did each part of the task, and check the
         /// answer against what really happened. Only used once typed text was seen on the screen.
         func isComplete() async -> Bool {
-            guard !confirmed.isEmpty, missing.isEmpty else { return false }
+            guard !confirmed.isEmpty || !notes.isEmpty, missing.isEmpty else { return false }
             let now = reader.read().snapshot
             guard confirmed.allSatisfy(now.shows) else { return false }
             let ask = ModelRequest(system: Prompts.completionSystem,
@@ -132,7 +136,7 @@ public final class Agent {
             return Prompts.saysComplete(r.text, history: history)
         }
         func confirmedSummary() -> String {
-            "typed and checked: " + confirmed.map { $0.split(whereSeparator: \.isNewline).joined(separator: ", ") }.joined(separator: "; ")
+            confirmed.isEmpty ? "read it for you" : "typed and checked: " + confirmed.map { $0.split(whereSeparator: \.isNewline).joined(separator: ", ") }.joined(separator: "; ")
         }
 
         for step in 1...options.maxSteps {
@@ -152,7 +156,8 @@ public final class Agent {
                 live = reader.read()
             }
             var image: CapturedImage? = nil
-            let thin = live.snapshot.actionableCount < 3
+            let pageHidden = live.snapshot.isBrowser == true && live.pageElementCount == 0
+            let thin = live.snapshot.actionableCount < 3 || pageHidden
             if canSee, wantLook || thin, ScreenCapture.hasPermission {
                 image = try? await ScreenCapture.capture()
                 if image != nil { stats.screenshots += 1 }
@@ -169,7 +174,7 @@ public final class Agent {
 
             // 2. Think.
             let prompt = Prompts.step(task: task, history: history, screen: live.snapshot,
-                                      launcher: options.launcher, image: image)
+                                      launcher: options.launcher, image: image, notes: notes)
             var messages = [ChatMessage(role: .user, text: prompt, image: image?.jpeg)]
             var plan: Plan?
             var response: ModelResponse?
@@ -230,6 +235,15 @@ public final class Agent {
             var typedNow: [(String, ElementInfo?)] = []
             defer { for (text, target) in typedNow { repeats.record(text, into: target) } }
             var afterShortcut = false
+            var movedOn = false              // something was pressed, so the screen may be changing
+            var leftPage = false             // it was something that opens another page
+            let inBrowser = live.snapshot.isBrowser == true
+            let urlBefore = inBrowser ? live.pageURL : nil
+            func settle() async {
+                if leftPage { await executor.waitForNewPage(after: live, oldURL: urlBefore) }
+                else if movedOn { await executor.waitUntilSteady(upTo: 3, every: 0.3) }
+                movedOn = false; leftPage = false
+            }
             batch: for planned in actions {
                 var action = planned
                 // A cmd shortcut (new tab, new note) changes the screen, so numbers from before it
@@ -265,6 +279,52 @@ public final class Agent {
                     wantLook = true
                     remember(canSee ? "look → screenshot next turn" : "look → failed: you can't see images, use the element list")
                     continue
+                case .click where image == nil:
+                    // Without a screenshot a point is a guess, and a blind click can hit anything.
+                    wantLook = canSee
+                    observer?.info("Skipped a click: the model has no picture of the screen, so it was guessing.")
+                    remember("\(action.summary) → skipped: you have no screenshot, so you can't know what is there. Use press with an id" + (canSee ? ", or click using the screenshot you get next" : ""))
+                    break batch
+                case .read:
+                    if case .block(let why) = policy.evaluate(action, app: live.snapshot.app, target: nil) {
+                        remember("read → blocked: \(why)")
+                        observer?.info("Blocked: \(why)")
+                        break batch
+                    }
+                    let tr = Date()
+                    await settle()
+                    let (words, hadOrders) = HiddenOrders.strip(AXReader.text(of: reader.read()))
+                    if hadOrders { observer?.info("This page has text addressed to an AI. Left it out.") }
+                    guard words.count >= 20 else {
+                        wantLook = canSee
+                        observer?.info("There was no text to read here.")
+                        remember("read → failed: this screen has no readable text" + (canSee ? ". A screenshot comes next" : ""))
+                        break batch
+                    }
+                    guard words != lastRead else {
+                        observer?.info("Skipped: already read this page")
+                        remember("read → skipped: you already read this page and your notes are above. Do the next part of the task, or reply with done")
+                        break batch
+                    }
+                    do {
+                        let r = try await backend.complete(ModelRequest(
+                            system: Prompts.notesSystem,
+                            messages: [ChatMessage(role: .user, text: Prompts.notes(task: task, page: words))], maxTokens: 500))
+                        stats.modelSeconds += r.seconds
+                        if let r = killSwitch.reason { return finish(.stopped(r)) }
+                        guard let found = Prompts.readNotes(r.text) else {
+                            remember("read → failed: no notes came back. Try again")
+                            break batch
+                        }
+                        lastRead = words
+                        notes = notes.suffix(2) + [found]
+                        stats.actions += 1
+                        remember("read the page → ok. Your notes are above")
+                        observer?.acted(action, target: nil, note: "\(words.count) characters", seconds: Date().timeIntervalSince(tr), check: .unknown)
+                    } catch {
+                        return finish(.failed("\(error)"))
+                    }
+                    break batch
                 default: break
                 }
 
@@ -313,8 +373,10 @@ public final class Agent {
                     if blocks >= 3 { return finish(.stopped("the model kept making up an address")) }
                     break batch
                 }
-                // Opening the same page again only makes another tab.
-                if case .openURL(let url) = act, openedURLs.contains(url.lowercased()) {
+                // Opening the same page again only makes another tab,
+                // unless the browser has since gone somewhere else.
+                if case .openURL(let url) = act, let before = opened[url.lowercased()],
+                   before.times >= 2 || WebAddress.stillThere(now: live.pageURL?.host, landed: before.landed) {
                     observer?.info("Skipped: already opened \(url)")
                     remember("\(act.summary) → skipped: you already opened it. Its address may have changed. Work in the page that is open")
                     break batch
@@ -372,7 +434,18 @@ public final class Agent {
                     stats.actSeconds += dt
                     stats.actions += 1
                     var result = "ok"
-                    if case .openURL(let url) = action { openedURLs.insert(url.lowercased()) }
+                    if case .openURL(let url) = action {
+                        opened[url.lowercased()] = (reader.read().pageURL?.host, (opened[url.lowercased()]?.times ?? 0) + 1)
+                    }
+                    switch act {
+                    case .press, .click:
+                        movedOn = true
+                        if inBrowser, ["row", "link"].contains(target?.role ?? "") { leftPage = true }
+                    case .key(let combo):
+                        movedOn = true
+                        if inBrowser, KeyCombo.parse(combo)?.normalized == "return" { leftPage = true }
+                    default: break
+                    }
                     var check = TypingCheck.unknown
                     if case .type(let text, _) = action {
                         var typedID: Int?
@@ -420,6 +493,8 @@ public final class Agent {
                 }
                 if action.changesScreenALot { break batch }
             }
+            // A link or a search takes a moment to show its page. Look too soon and it is the old one.
+            if inBrowser, !options.dryRun { await settle() }
         }
         return finish(.gaveUp("reached \(options.maxSteps) steps"))
     }

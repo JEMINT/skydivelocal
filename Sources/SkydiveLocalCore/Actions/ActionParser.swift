@@ -86,6 +86,8 @@ public enum ActionParser {
             return .wait(seconds: min(max(double(d["seconds"]) ?? 1, 0), 10))
         case "look", "screenshot":
             return .look
+        case "read", "read_page", "read_text":
+            return .read
         case "done", "finish", "finished":
             return .done(summary: (d["summary"] as? String) ?? (d["text"] as? String) ?? "")
         case "ask", "ask_user":

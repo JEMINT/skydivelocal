@@ -47,20 +47,23 @@ import SkydiveLocalCore
 
         label.font = .systemFont(ofSize: 18, weight: .medium)
         label.textColor = .white
-        label.maximumNumberOfLines = 3
-        label.lineBreakMode = .byTruncatingHead      // keep the newest words in view
         dot.wantsLayer = true
         dot.layer?.cornerRadius = 6
         back.addSubview(dot)
         back.addSubview(label)
     }
 
-    func show(_ text: String, _ mood: Mood, hideAfter: TimeInterval? = nil) {
+    /// `tall` is for answers: it gives them room to be read in full.
+    func show(_ text: String, _ mood: Mood, hideAfter: TimeInterval? = nil, tall: Bool = false) {
         hideTimer?.invalidate()
+        label.maximumNumberOfLines = tall ? 16 : 3
+        label.lineBreakMode = tall ? .byWordWrapping : .byTruncatingHead      // else keep the newest words in view
+        label.font = .systemFont(ofSize: tall ? 16 : 18, weight: .medium)
+        let most: CGFloat = tall ? 330 : 72
         let width: CGFloat = 640, side: CGFloat = 22, gap: CGFloat = 26
         label.stringValue = text
-        let room = NSSize(width: width - side * 2 - gap, height: 72)
-        let height = min(72, max(24, label.sizeThatFits(room).height))
+        let room = NSSize(width: width - side * 2 - gap, height: most)
+        let height = min(most, max(24, label.sizeThatFits(room).height))
         let screen = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
         panel.setFrame(NSRect(x: screen.midX - width / 2, y: screen.minY + 28, width: width, height: height + 32), display: true)
         label.frame = NSRect(x: side + gap, y: 16, width: room.width, height: height)
@@ -213,6 +216,11 @@ import SkydiveLocalCore
         let result = await agent.run(task: task)
 
         let time = String(format: "%.0f s", result.stats.seconds)
+        if let answer = result.answer, result.outcome.succeeded {
+            bar.show(answer, .done, hideAfter: 30, tall: true)
+            print(green("✓ Done") + dim("  \(time)") + "\n\n\(answer)\n")
+            return
+        }
         switch result.outcome {
         case .done(let m): bar.show("✓ \(m)", .done, hideAfter: 5); print(green("✓ Done: ") + m + dim("  \(time)"))
         case .asked(let q): bar.show(q, .problem, hideAfter: 12); print(cyan("? ") + q)
@@ -311,6 +319,9 @@ import SkydiveLocalCore
             item.menu = menu
             keepAlive.append(item)
 
+            NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in
+                AXReader.restoreBrowsers()
+            }
             session.hello()
             print(bold("Ready.") + " Tap an ⌥ Option key and say what you want. Or hold it while you talk.")
             print(dim("Say \"stop\", move the mouse or press Escape twice to stop. Control-C quits.\n"))

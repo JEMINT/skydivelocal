@@ -75,8 +75,9 @@ public struct ScreenSnapshot: Codable, Equatable, Sendable {
     /// Compact text the model reads. One line per element:
     /// `[12] button "Send"`. Positions are left out: the model picks by number, and
     /// SkydiveLocal knows where each element is.
-    public func render(maxValueLength: Int = 60) -> String {
+    public func render(maxValueLength: Int = 60, maxLength: Int = 14_000) -> String {
         var lines: [String] = []
+        var plainText: [Int] = []      // lines that are only there for context
         lines.append("App: \(app)")
         if !window.isEmpty { lines.append("Window: \(Self.clip(window, 120))") }
         if !runningApps.isEmpty { lines.append("Running apps: \(runningApps.joined(separator: ", "))") }
@@ -87,7 +88,16 @@ public struct ScreenSnapshot: Codable, Equatable, Sendable {
             if let v = e.value, !v.isEmpty { line += " = \"\(Self.clip(v, maxValueLength))\"" }
             if e.focused { line += " (focused)" }
             if !e.enabled { line += " (disabled)" }
+            if !e.isActionable { plainText.append(lines.count) }
             lines.append(line)
+        }
+        // A busy web page can be longer than a local model can read. Plain text goes first, from
+        // the bottom up, then whatever is lowest on the page.
+        var size = lines.reduce(0) { $0 + $1.count + 1 }
+        if size > maxLength {
+            while size > maxLength, let i = plainText.popLast() { size -= lines[i].count + 1; lines.remove(at: i) }
+            while size > maxLength, lines.count > 4 { size -= lines.removeLast().count + 1 }
+            lines.append("(the screen has more than this: scroll to see the rest)")
         }
         if elements.isEmpty { lines.append("(no readable elements: this app may need a screenshot; use {\"type\":\"look\"})") }
         return lines.joined(separator: "\n")

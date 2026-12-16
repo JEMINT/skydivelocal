@@ -22,6 +22,8 @@ public enum Action: Equatable, Sendable {
     case wait(seconds: Double)
     /// Ask for a screenshot on the next step (vision fallback).
     case look
+    /// Read the words of the whole page or document, to answer a question about it.
+    case read
     /// The task is finished.
     case done(summary: String)
     /// SkydiveLocal needs the user to answer something before it can go on.
@@ -38,6 +40,7 @@ public enum Action: Equatable, Sendable {
         case .openURL: return "open_url"
         case .wait: return "wait"
         case .look: return "look"
+        case .read: return "read"
         case .done: return "done"
         case .ask: return "ask"
         }
@@ -47,7 +50,7 @@ public enum Action: Equatable, Sendable {
     /// and SkydiveLocal looks at the screen again.
     public var changesScreenALot: Bool {
         switch self {
-        case .openApp, .openURL, .look: return true
+        case .openApp, .openURL, .look, .read: return true
         default: return false
         }
     }
@@ -68,6 +71,7 @@ public enum Action: Equatable, Sendable {
         case .openURL(let url): return "open \(url)"
         case .wait(let s): return "wait \(s)s"
         case .look: return "look at screen"
+        case .read: return "read the page"
         case .done(let s): return "done: \(s)"
         case .ask(let q): return "ask: \(q)"
         }

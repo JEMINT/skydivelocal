@@ -156,6 +156,7 @@ let fileArg = option("--file")
         guard app != nil else { print(red("\(name) is not running.")); return 1 }
     }
     let live = AXReader().read(app: app)
+    AXReader.restoreBrowsers()
     if checkArg {   // used by scripts/record-demo.sh before a public recording
         let problems = Secrets.problemsForRecording(live.snapshot, window: live.windowFrame)
         guard problems.isEmpty else {
@@ -272,6 +273,7 @@ final class Console: AgentObserver, Confirmer {
     }
 
     let result = await agent.run(task: task)
+    AXReader.restoreBrowsers()
 
     if hideOthersArg { try? await Task.sleep(nanoseconds: 2_500_000_000) }   // let a recording show the result
     othersHidden.forEach { $0.unhide() }
@@ -287,6 +289,7 @@ final class Console: AgentObserver, Confirmer {
             "steps": s.steps, "actions": s.actions, "seconds": s.seconds,
             "perceive_seconds": s.perceiveSeconds, "model_seconds": s.modelSeconds, "act_seconds": s.actSeconds,
             "actions_per_minute": s.actionsPerMinute, "screenshots": s.screenshots,
+            "answer": result.answer ?? "",
         ]
         if let d = try? JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys]) {
             print(String(data: d, encoding: .utf8)!)
@@ -301,6 +304,7 @@ final class Console: AgentObserver, Confirmer {
         case .gaveUp(let r): print(red("✗ Gave up: ") + r)
         case .failed(let r): print(red("✗ Error: ") + r)
         }
+        if let answer = result.answer { print("\n" + answer + "\n") }
         print(dim(String(format: "%d actions in %d steps · %.1fs total (see %.1fs · think %.1fs · act %.1fs) · %.0f actions/min",
                          s.actions, s.steps, s.seconds, s.perceiveSeconds, s.modelSeconds, s.actSeconds, s.actionsPerMinute)))
     }

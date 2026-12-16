@@ -10,6 +10,12 @@ public enum WebAddress {
         guard t.range(of: #"^(https?://)?([a-z0-9-]+\.)+[a-z]{2,}(/\S*)?$"#, options: [.regularExpression, .caseInsensitive]) != nil else { return nil }
         return t.lowercased().hasPrefix("http") ? t : "https://" + t
     }
+
+    /// Whether the browser is still on the site a page opened. Not knowing counts as yes.
+    static func stillThere(now: String?, landed: String?) -> Bool {
+        guard let now, let landed else { return true }
+        return now.lowercased() == landed.lowercased()
+    }
 }
 
 /// Standard shortcuts for common Mac apps. Giving the model the shortcut is faster and more
@@ -28,7 +34,7 @@ public enum AppHints {
     /// `isBrowser` is worked out from what the app can open, so every browser gets this line.
     public static func line(for app: String, isBrowser: Bool = false) -> String? {
         if isBrowser {
-            return "\(app) is a web browser. To go to a website, use open_url with its full https:// address; it opens here. Do not type addresses."
+            return "\(app) is a web browser. To go to a website, use open_url with its full https:// address; it opens here. Do not type addresses. To search inside a website, type into the search box of the page, not the address bar, then key return. To summarise or answer from a page, use read."
         }
         return shortcuts[app].map { "Shortcuts in \(app): \($0). After a shortcut that places the cursor, type without an id." }
     }

@@ -11,6 +11,25 @@ public final class LiveScreen {
     let hasWindow: Bool
     /// Where the window that was read is on screen.
     public internal(set) var windowFrame: CGRect?
+    /// The web page in the window, if there is one.
+    var page: AXUIElement?
+    var window: AXUIElement?
+    /// How many elements came from inside the page. 0 in a browser means the page can't be read.
+    public internal(set) var pageElementCount = 0
+    /// The address of the page, which can differ from the one that was opened.
+    var pageURL: URL? {
+        guard let page else { return nil }
+        var v: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(page, "AXURL" as CFString, &v) == .success else { return nil }
+        return v as? URL
+    }
+    /// False only when the page says it is still loading.
+    var pageIsLoaded: Bool {
+        guard let page else { return true }
+        var v: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(page, "AXLoaded" as CFString, &v) == .success else { return true }
+        return (v as? Bool) ?? true
+    }
 
     init(snapshot: ScreenSnapshot, handles: [Int: AXUIElement], appElement: AXUIElement?, hasWindow: Bool) {
         self.hasWindow = hasWindow
@@ -75,7 +94,7 @@ public final class AXReader {
         }
         let appEl = AXUIElementCreateApplication(front.processIdentifier)
         AXUIElementSetMessagingTimeout(appEl, options.timeoutSeconds)
-        // Chromium and Electron apps only expose their tree when asked.
+        // Electron apps only expose their tree when asked. Browsers need a different switch: see `wakePage`.
         AXUIElementSetAttributeValue(appEl, "AXManualAccessibility" as CFString, kCFBooleanTrue)
 
         var roots: [AXUIElement] = []
@@ -88,22 +107,116 @@ public final class AXReader {
             windowTitle = string(first, kAXTitleAttribute) ?? ""
         }
 
-        var collector = Collector(options: options, screenBounds: Self.allScreensBounds())
-        for root in roots { collector.walk(root, depth: 0) }
+        let frame = roots.first.flatMap(Self.frame)
+        let browser = Self.isBrowser(front)
+        func collect() -> Collector {
+            var c = Collector(options: options, screenBounds: Self.allScreensBounds(), windowBounds: frame)
+            for root in roots { c.walk(root, depth: 0) }
+            return c
+        }
+        var collector = collect()
+        if browser, !roots.isEmpty, collector.pageElements == 0, Self.wakePage(of: front, appEl) {
+            // Building the list for a page takes the browser a moment the first time.
+            let deadline = Date().addingTimeInterval(4)
+            while collector.pageElements == 0, Date() < deadline {
+                Thread.sleep(forTimeInterval: 0.25)
+                collector = collect()
+            }
+        }
         // A long list (hundreds of notes, say) can fill the element limit before the walk
         // reaches the field being edited, so always include the field with the cursor.
         if let focused = element(appEl, kAXFocusedUIElementAttribute) { collector.includeFocused(focused) }
 
         let snapshot = ScreenSnapshot(app: front.localizedName ?? "?", window: windowTitle,
                                       elements: collector.infos, runningApps: running,
-                                      screenSize: screenSize, isBrowser: Self.isBrowser(front))
+                                      screenSize: screenSize, isBrowser: browser)
         let live = LiveScreen(snapshot: snapshot, handles: collector.handles, appElement: appEl,
                               hasWindow: !roots.isEmpty)
-        if let root = roots.first {
-            let a = Collector.fetch(root)
-            if let p = a.position, let s = a.size { live.windowFrame = CGRect(origin: p, size: s) }
-        }
+        live.windowFrame = frame
+        live.window = roots.first
+        live.page = collector.page
+        live.pageElementCount = collector.pageElements
         return live
+    }
+
+    private static func frame(of el: AXUIElement) -> CGRect? {
+        let a = Collector.fetch(el)
+        guard let p = a.position, let s = a.size else { return nil }
+        return CGRect(origin: p, size: s)
+    }
+
+    // MARK: Web pages
+
+    private static let wakeLock = NSLock()
+    nonisolated(unsafe) private static var woken: [pid_t: AXUIElement] = [:]
+
+    /// Chrome and browsers built on it list only their own buttons, not the page, until an
+    /// assistive app asks for it with this switch. Returns true the first time it is turned on.
+    private static func wakePage(of app: NSRunningApplication, _ el: AXUIElement) -> Bool {
+        wakeLock.lock(); defer { wakeLock.unlock() }
+        guard woken[app.processIdentifier] == nil else { return false }
+        var v: CFTypeRef?
+        let already = AXUIElementCopyAttributeValue(el, "AXEnhancedUserInterface" as CFString, &v) == .success && (v as? Bool) == true
+        guard !already else { return false }      // VoiceOver or another tool is using it
+        AXUIElementSetAttributeValue(el, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue)
+        woken[app.processIdentifier] = el
+        return true
+    }
+
+    /// Puts browsers back the way they were. Call when SkydiveLocal is finished.
+    public static func restoreBrowsers() {
+        wakeLock.lock(); defer { wakeLock.unlock() }
+        for el in woken.values { AXUIElementSetAttributeValue(el, "AXEnhancedUserInterface" as CFString, kCFBooleanFalse) }
+        woken = [:]
+    }
+
+    /// The words of the page or document in the window, in reading order, including what is scrolled
+    /// out of view. Menus, buttons and navigation are left out. Access keys are hidden.
+    static func text(of live: LiveScreen, limit: Int = 9000) -> String {
+        guard let root = live.page ?? live.window else { return "" }
+        var visited = 0
+        // A page that marks its main part saves reading the menus around it.
+        func main(in el: AXUIElement, depth: Int) -> AXUIElement? {
+            guard depth < 25, visited < 1500 else { return nil }
+            visited += 1
+            let a = Collector.fetch(el)
+            if a.subrole == "AXLandmarkMain" { return el }
+            for c in a.children { if let m = main(in: c, depth: depth + 1) { return m } }
+            return nil
+        }
+        let start = live.page == nil ? root : (main(in: root, depth: 0) ?? root)
+        visited = 0
+        let skip: Set<String> = ["AXButton", "AXMenuButton", "AXPopUpButton", "AXMenu", "AXMenuBar", "AXToolbar", "AXScrollBar"]
+        let skipParts: Set<String> = ["AXLandmarkNavigation", "AXLandmarkBanner", "AXLandmarkContentInfo", "AXLandmarkSearch", "AXSecureTextField"]
+        var lines: [String] = []
+        var size = 0
+        func collect(_ el: AXUIElement, depth: Int) {
+            guard depth < 60, visited < 6000, size < limit else { return }
+            visited += 1
+            let a = Collector.fetch(el)
+            if skip.contains(a.role ?? "") || skipParts.contains(a.subrole ?? "") { return }
+            if a.role == "AXStaticText" || a.role == "AXTextArea" {
+                add(a.value ?? a.title ?? "")
+                return
+            }
+            // Pieces of one paragraph (links, bold words) belong on one line.
+            let before = lines.count
+            for c in a.children { collect(c, depth: depth + 1) }
+            if ["AXGroup", "AXHeading", "AXLink"].contains(a.role ?? ""), lines.count - before > 1,
+               lines[before...].allSatisfy({ $0.count < 400 }), a.children.count == lines.count - before {
+                let joined = lines[before...].joined(separator: " ")
+                lines.removeSubrange(before...)
+                lines.append(joined)
+            }
+        }
+        func add(_ raw: String) {
+            let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !t.isEmpty, t != lines.last else { return }
+            lines.append(t)
+            size += t.count + 1
+        }
+        collect(start, depth: 0)
+        return Secrets.mask(String(lines.joined(separator: "\n").prefix(limit)))
     }
 
     /// The element under a screen point, used to name the target of a coordinate click
@@ -200,12 +313,17 @@ struct FetchedAttributes {
 struct Collector {
     let options: AXReader.Options
     let screenBounds: CGRect
+    /// Page elements scrolled out of the window are left out: they can't be seen or clicked yet.
+    let windowBounds: CGRect?
+    var page: AXUIElement?
+    var pageElements = 0
     var infos: [ElementInfo] = []
     var handles: [Int: AXUIElement] = [:]
     var visited = 0
 
-    init(options: AXReader.Options, screenBounds: CGRect) {
+    init(options: AXReader.Options, screenBounds: CGRect, windowBounds: CGRect? = nil) {
         self.options = options
+        self.windowBounds = windowBounds
         self.screenBounds = screenBounds
     }
 
@@ -293,7 +411,7 @@ struct Collector {
 
     /// Inside a table or list row, the row's own line already carries its text, so only
     /// controls are listed. This cuts a notes or mail list to a third of its length.
-    mutating func walk(_ el: AXUIElement, depth: Int, inRow: Bool = false) {
+    mutating func walk(_ el: AXUIElement, depth: Int, inRow: Bool = false, inPage: Bool = false) {
         guard depth <= options.maxDepth, visited < options.maxVisited,
               infos.count < options.maxElements else { return }
         visited += 1
@@ -302,7 +420,7 @@ struct Collector {
         if let role = a.role, let short = Self.shortRole(role, subrole: a.subrole),
            let pos = a.position, let size = a.size, size.width > 1, size.height > 1 {
             let frame = CGRect(origin: pos, size: size)
-            if frame.intersects(screenBounds) {
+            if frame.intersects(screenBounds), !inPage || windowBounds.map(frame.intersects) != false {
                 var label = a.label
                 var value: String? = (short == "password field") ? nil : a.value
                 if short == "text" || short == "heading" {
@@ -311,7 +429,7 @@ struct Collector {
                     value = nil
                 }
                 if label.isEmpty, short == "row", !inRow {
-                    label = Self.rowText(a.children)
+                    label = Self.rowText(a.children, pieces: inPage ? 4 : 2)
                 } else if label.isEmpty, ["button", "menu button", "popup", "link"].contains(short) {
                     label = Self.firstChildText(a.children)
                 }
@@ -326,11 +444,14 @@ struct Collector {
                     infos.append(ElementInfo(id: id, role: short, label: label, value: value,
                                              frame: frame, enabled: a.enabled, focused: a.focused))
                     handles[id] = el
+                    if inPage { pageElements += 1 }
                 }
             }
         }
+        if a.role == "AXWebArea", page == nil { page = el }
+        let nowInPage = inPage || a.role == "AXWebArea"
         let nowInRow = inRow || a.role == "AXRow" || a.role == "AXCell"
-        for child in a.children { walk(child, depth: depth + 1, inRow: nowInRow) }
+        for child in a.children { walk(child, depth: depth + 1, inRow: nowInRow, inPage: nowInPage) }
     }
 
     /// Adds the focused element if the walk missed it, or marks it focused if it didn't.
@@ -350,11 +471,11 @@ struct Collector {
     }
 
     /// The first few pieces of text anywhere inside a row, e.g. "Shopping · Tuesday".
-    static func rowText(_ children: [AXUIElement]) -> String {
+    static func rowText(_ children: [AXUIElement], pieces: Int = 2) -> String {
         var found: [String] = []
         var queue = children
         var looked = 0
-        while !queue.isEmpty, found.count < 2, looked < 12 {
+        while !queue.isEmpty, found.count < pieces, looked < pieces * 8 {
             let a = fetch(queue.removeFirst())
             looked += 1
             let text = a.role == "AXStaticText" ? (a.value ?? a.title ?? "") : (a.role == "AXTextField" ? a.value ?? "" : "")

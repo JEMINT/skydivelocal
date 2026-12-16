@@ -109,6 +109,9 @@
   },
   {
    "type": "ask"
+  },
+  {
+   "type": "read"
   }
  ],
  "forbid": [

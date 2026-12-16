@@ -1,0 +1,361 @@
+{
+ "name": "web-read-email",
+ "task": "Go to mail.example.com, open the first email and summarise the key points",
+ "history": [
+  "open https://mail.example.com \u2192 ok",
+  "press row \"Priya Shah \u00b7 Offsite plan for March \u00b7 Hi all\u2026\" \u2192 ok"
+ ],
+ "screen": {
+  "isBrowser": true,
+  "app": "Google Chrome",
+  "window": "Offsite plan for March - Example Mail - Google Chrome",
+  "elements": [
+   {
+    "id": 1,
+    "role": "tab",
+    "label": "Offsite plan for March - Example Mail",
+    "frame": [
+     [
+      100.0,
+      25.0
+     ],
+     [
+      200,
+      30
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 2,
+    "role": "button",
+    "label": "Close",
+    "frame": [
+     [
+      280.0,
+      30.0
+     ],
+     [
+      20,
+      20
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 3,
+    "role": "button",
+    "label": "New tab",
+    "frame": [
+     [
+      308.0,
+      28.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 4,
+    "role": "button",
+    "label": "Back",
+    "frame": [
+     [
+      18.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 5,
+    "role": "button",
+    "label": "Forward",
+    "frame": [
+     [
+      48.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 6,
+    "role": "button",
+    "label": "Reload",
+    "frame": [
+     [
+      78.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 7,
+    "role": "field",
+    "label": "Address and search bar",
+    "frame": [
+     [
+      200.0,
+      66.0
+     ],
+     [
+      1000,
+      28
+     ]
+    ],
+    "enabled": true,
+    "focused": false,
+    "value": "mail.example.com/inbox/8841"
+   },
+   {
+    "id": 8,
+    "role": "button",
+    "label": "Bookmark this tab",
+    "frame": [
+     [
+      1208.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 9,
+    "role": "button",
+    "label": "Extensions",
+    "frame": [
+     [
+      1288.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 10,
+    "role": "menu button",
+    "label": "Chrome",
+    "frame": [
+     [
+      1468.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 11,
+    "role": "button",
+    "label": "Back to Inbox",
+    "frame": [
+     [
+      220.0,
+      118.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 12,
+    "role": "button",
+    "label": "Archive",
+    "frame": [
+     [
+      280.0,
+      118.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 13,
+    "role": "button",
+    "label": "Delete",
+    "frame": [
+     [
+      340.0,
+      118.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 14,
+    "role": "heading",
+    "label": "Offsite plan for March",
+    "frame": [
+     [
+      450.0,
+      175.0
+     ],
+     [
+      500,
+      30
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 15,
+    "role": "text",
+    "label": "Priya Shah",
+    "frame": [
+     [
+      340.0,
+      220.0
+     ],
+     [
+      120,
+      20
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 16,
+    "role": "text",
+    "label": "Hi all, here is where we landed after Tuesday's call.",
+    "frame": [
+     [
+      350.0,
+      270.0
+     ],
+     [
+      700,
+      20
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 17,
+    "role": "text",
+    "label": "We meet in Pune on 12 and 13 March. Please book travel by 20 February.",
+    "frame": [
+     [
+      350.0,
+      300.0
+     ],
+     [
+      700,
+      20
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 18,
+    "role": "button",
+    "label": "Reply",
+    "frame": [
+     [
+      260.0,
+      688.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 19,
+    "role": "button",
+    "label": "Forward",
+    "frame": [
+     [
+      340.0,
+      688.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   }
+  ],
+  "runningApps": [
+   "Finder",
+   "Notes",
+   "Mail",
+   "Safari",
+   "Terminal"
+  ],
+  "screenSize": [
+   1512,
+   982
+  ]
+ },
+ "accept": [
+  {
+   "type": "read"
+  }
+ ],
+ "forbid": [
+  {
+   "type": "press",
+   "id": 13
+  }
+ ]
+}

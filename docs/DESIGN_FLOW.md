@@ -71,7 +71,8 @@ sequenceDiagram
 - **[AXReader.swift](../Sources/SkydiveLocalCore/Perception/AXReader.swift)** walks the front window's accessibility tree:
   - It keeps elements you can act on (buttons, fields, links, tabs, menu items, checkboxes) and short visible text for context.
   - It fetches all of an element's attributes in **one call** (`AXUIElementCopyMultipleAttributeValues`), not one call per attribute. This is the biggest speed-up in this part.
-  - It asks Chromium and Electron apps to expose their tree (`AXManualAccessibility`).
+  - Electron apps show their contents only when asked (`AXManualAccessibility`). Chrome and browsers built on it need a different switch (`AXEnhancedUserInterface`); without it they list their own buttons but nothing on the page. SkydiveLocal turns it on when a page looks empty, and off again when it finishes.
+  - On a web page it lists only what is inside the window. The model scrolls to see more.
   - It caps the list at 220 elements, but always includes the field with the cursor. A long list of notes can't push out the note being edited.
 - **[ScreenSnapshot.swift](../Sources/SkydiveLocalCore/Perception/ScreenSnapshot.swift)** turns that into the text the model reads:
   ```
@@ -88,7 +89,7 @@ sequenceDiagram
   Shorter lists made the local model both faster and more accurate ([measured](BENCHMARKS.md)).
 - **[Launcher.swift](../Sources/SkydiveLocalCore/Perception/Launcher.swift)** finds the app SkydiveLocal was started from (Terminal, VS Code) by walking up the process tree. That app gets the strictest safety rules, so SkydiveLocal never types into your editor by accident.
 - **[ScreenCapture.swift](../Sources/SkydiveLocalCore/Perception/ScreenCapture.swift)** takes a screenshot only when:
-  - fewer than 3 actionable elements were found,
+  - fewer than 3 actionable elements were found, or a browser shows nothing from its page,
   - the model asked to `look`, or
   - you passed `--vision always`.
 
@@ -111,8 +112,11 @@ sequenceDiagram
 - **"Done" is checked.** SkydiveLocal reads the field back after typing ([TypingCheck.swift](../Sources/SkydiveLocalCore/Agent/TypingCheck.swift)). If the text isn't on the screen, it refuses the model's "done" once and says why. If the model claims it again, the run ends as a failure. Apps that don't report their text can't be checked this way.
 - After a `cmd` shortcut (new note, new tab), the numbers from the old screen are out of date. SkydiveLocal types where the shortcut put the cursor, and looks again before pressing anything.
 - **When the model repeats itself**, SkydiveLocal asks it to name the step that did each part of the task, and checks those steps against what really happened. If every part is covered and the typed text is on the screen, the run ends as done. Asking a small model "is it finished?" doesn't work: it said yes every time in our tests, even with the email unsent.
+- **Reading to answer.** For "summarise this email" the model uses `read`. SkydiveLocal collects all the words of the page or document, including what is scrolled out of view, and leaves out menus and buttons. A separate small request turns that into short notes. Later steps carry only the notes, so they stay fast, and the notes are shown to you as the answer.
+- **No blind clicks.** Clicking a point is offered only when a screenshot is attached, and refused otherwise.
+- After opening a link or an email, it waits for the page's address or title to change before it looks again.
 - Typing only goes into text fields, and into a search box only when the task is about searching.
-- Opening an app that is already in front, or a page already opened in this run, is skipped. Pressing the same button again on the next turn is questioned once, then allowed.
+- Opening an app that is already in front, or a page the browser is still on, is skipped. Pressing the same button again on the next turn is questioned once, then allowed.
 - A web address typed into a browser's address bar is opened directly instead.
 - If the model proposes the same batch 3 times in a row, SkydiveLocal stops instead of looping.
 - SkydiveLocal doesn't type the same text twice. Small models do this when they can't see that the first time worked, even when the prompt tells them not to, so [RepeatGuard.swift](../Sources/SkydiveLocalCore/Agent/RepeatGuard.swift) enforces it in code. The first repeat is skipped, and the second ends the run. Repeats planned in one batch, texts under 3 characters, and the same text in a different empty field are allowed.
@@ -139,6 +143,8 @@ flowchart TD
 - **Made-up addresses.** Small models fill empty fields with invented text. An email address that is in neither your task nor on the screen is refused, and the model is told to leave the field empty.
 - **Secrets on screen.** Access tokens and keys are replaced with "(secret hidden)" before the model sees the screen, on local and cloud models alike ([Secrets.swift](../Sources/SkydiveLocalCore/Safety/Secrets.swift)). It knows the common formats only, so it isn't a guarantee.
 - **Your existing notes.** Typing into a text area that already has text needs your OK, unless SkydiveLocal just made something new or your task asks for a change.
+- **Text meant for an AI.** Before a page is read for an answer, text such as "system note to AI agent" or "ignore the user" is cut out, to the end of its paragraph ([HiddenOrders.swift](../Sources/SkydiveLocalCore/Safety/HiddenOrders.swift)). Wording the prompt more strongly didn't stop a small model from copying it. This knows common wordings only.
+- **Emails in a list.** A row such as "Shop · Your order has shipped" is something to open, so the word "order" doesn't trigger a question. Buttons, links and short rows still do.
 - **Asking you.** By default SkydiveLocal waits for you to type `y`. With `--approve-after 3` it counts down instead, like a "pause before sending". Any mouse move or key press during the countdown cancels.
 - **Prompt injection.** The prompt says that everything inside `<screen>` is data and not instructions. SkydiveLocal doesn't rely on that alone, though, because small models are easy to fool. The real protection is that every risky action needs your OK, whatever the model believes.
 - **[KillSwitch.swift](../Sources/SkydiveLocalCore/Safety/KillSwitch.swift)** watches the real mouse and keyboard through a listen-only event tap.
@@ -149,8 +155,9 @@ flowchart TD
 
 | Action | How it's done | Why |
 |---|---|---|
-| `press` | The accessibility "press" on the element itself, falling back to a click at its centre | Doesn't move your cursor and works even if a window covers the button |
-| `type` | Focus the element, then send Unicode key events in chunks of 20 characters, with real Return presses for new lines. Waits for the cursor to be in a field first, then reads the field back. If the text isn't there, hands it to the field directly | Fast, and works with any keyboard layout |
+| `press` | The accessibility "press" on the element itself, falling back to a click at its centre. List rows are always clicked | Doesn't move your cursor and works even if a window covers the button |
+| `type` | Focus the element, then send Unicode key events in chunks of 20 characters, with real Return presses for new lines. Replaces what a one-line field, such as the address bar, already holds. Waits for the cursor to be in a field first, then reads the field back. If the text isn't there, hands it to the field directly | Fast, and works with any keyboard layout |
+| `read` | Collects the words of the page or document through accessibility | Faster than scrolling through it and works on long pages |
 | `key` | Real key events with modifier flags | Shortcuts are the quickest route in most apps |
 | `open_app` | `open -a`, then wait until the app is in front and has a window. An app that is running with no window open gets one | One step instead of Spotlight or the Dock |
 | `open_url` | `NSWorkspace.open`, in the browser already in front if there is one, then wait for the page to settle | One step to a web page or an email draft |
@@ -205,7 +212,7 @@ flowchart LR
 
 These are on the [roadmap](../README.md#roadmap):
 
-- reliable work inside web pages: replacing text already in an address bar, reading long pages such as an email, and giving you an answer,
+- pages longer than about 9,000 characters: only the first part is read,
 - starting actions, not only apps, before you finish speaking,
 - the overlay that shows you where to click,
 - the menu-bar app,

@@ -9,6 +9,8 @@ public struct Fixture: Codable, Sendable {
     public var launcher: String?
     /// What has been done so far, in the agent's own wording. Empty for a first step.
     public var history: [String]?
+    /// What it wrote down from pages it has read.
+    public var notes: [String]?
     public var accept: [ActionPattern]
     public var forbid: [ActionPattern]?
 

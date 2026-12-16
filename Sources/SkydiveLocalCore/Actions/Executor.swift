@@ -41,6 +41,7 @@ public final class Executor {
     public var typingChunk = 20
 
     private let source = CGEventSource(stateID: .hidSystemState)
+    private var lastTyped = ""
 
     public init() {}
 
@@ -55,10 +56,10 @@ public final class Executor {
             }
             if info.isEditable {
                 focus(el, fallback: info.center)
-            } else if AXUIElementPerformAction(el, kAXPressAction as CFString) != .success {
+            } else if info.role == "row" || AXUIElementPerformAction(el, kAXPressAction as CFString) != .success {
                 try click(at: info.center)
                 await pause(settle)
-                return "clicked [\(id)] (no press action)"
+                return "clicked [\(id)]"
             }
             await pause(settle)
             return "pressed [\(id)]"
@@ -79,7 +80,9 @@ public final class Executor {
             } else {
                 await waitForCursor()
             }
+            await selectOldText(in: id.flatMap { screen.handles[$0] })
             try await typeText(text)
+            lastTyped = text
             await pause(settle)
             return "typed \(text.count) chars"
 
@@ -93,6 +96,15 @@ public final class Executor {
             guard let e = CGEvent(scrollWheelEvent2Source: source, units: .line, wheelCount: 2,
                                   wheel1: Int32(-dy), wheel2: Int32(-dx), wheel3: 0) else {
                 throw ExecError.eventFailed
+            }
+            // Scrolling goes to whatever is under the pointer, so put it over the window first.
+            if let f = screen.windowFrame,
+               let move = CGEvent(mouseEventSource: source, mouseType: .mouseMoved,
+                                  mouseCursorPosition: CGPoint(x: f.midX, y: f.midY), mouseButton: .left) {
+                SyntheticInput.noteMouse()
+                post(move)
+                SyntheticInput.noteMouse()
+                await pause(0.05)
             }
             post(e)
             await pause(settle)
@@ -119,23 +131,55 @@ public final class Executor {
             await pause(s)
             return "waited"
 
-        case .look, .done, .ask:
+        case .look, .read, .done, .ask:
             return ""
         }
     }
 
-    /// Waits for a page to finish appearing: until two reads in a row find the same number of
-    /// elements, for up to 6 s.
-    func waitUntilSteady() async {
+    /// Waits for a page to finish appearing: until it says it has loaded and two reads in a row
+    /// find the same number of elements.
+    func waitUntilSteady(upTo seconds: Double = 6, every gap: Double = 0.5) async {
         let reader = AXReader()
         var last = -1
-        let deadline = Date().addingTimeInterval(6)
+        let deadline = Date().addingTimeInterval(seconds)
         while Date() < deadline {
-            let count = reader.read().snapshot.elements.count
-            if count == last, count > 0 { return }
+            let live = reader.read()
+            let count = live.snapshot.elements.count
+            let pageReady = live.snapshot.isBrowser != true || (live.pageElementCount > 0 && live.pageIsLoaded)
+            if count == last, count > 0, pageReady { return }
             last = count
-            await pause(0.5)
+            await pause(gap)
         }
+    }
+
+    /// After opening a link or an email: waits for the page's address or title to change, then for the
+    /// new page to settle. Until then the old page still looks finished.
+    func waitForNewPage(after old: LiveScreen, oldURL: URL?) async {
+        let reader = AXReader()
+        let deadline = Date().addingTimeInterval(1.8)
+        while Date() < deadline {
+            let now = reader.read()
+            if now.snapshot.window != old.snapshot.window || now.pageURL != oldURL { break }
+            await pause(0.2)
+        }
+        await waitUntilSteady(upTo: 4, every: 0.3)
+    }
+
+    /// A one-line field that already holds something, such as the address bar, gets its text
+    /// replaced. Without this, typing "cats" over "example.com" gives "catsexample.com".
+    func selectOldText(in target: AXUIElement?) async {
+        guard let el = target ?? element(AXUIElementCreateSystemWide(), kAXFocusedUIElementAttribute) else { return }
+        let a = Collector.fetch(el)
+        let role = a.role.flatMap { Collector.shortRole($0, subrole: a.subrole) } ?? ""
+        guard Self.shouldReplace(role: role, value: a.value, lastTyped: lastTyped), let all = KeyCombo.parse("cmd+a") else { return }
+        try? press(all)
+        await pause(0.08)
+    }
+
+    static func shouldReplace(role: String, value: String?, lastTyped: String) -> Bool {
+        guard ["field", "search field", "combo box"].contains(role),
+              let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return false }
+        return value != lastTyped.trimmingCharacters(in: .whitespacesAndNewlines)   // still writing the same thing
     }
 
     /// A new note or tab needs a moment before it takes text. Waits up to 1.5 s for the cursor to

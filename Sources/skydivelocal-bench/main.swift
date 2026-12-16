@@ -84,7 +84,7 @@ for model in models {
     for f in fixtures {
         for _ in 0..<runs {
             total += 1
-            let prompt = Prompts.step(task: f.task, history: f.history ?? [], screen: f.screen, launcher: f.launcher, image: nil)
+            let prompt = Prompts.step(task: f.task, history: f.history ?? [], screen: f.screen, launcher: f.launcher, image: nil, notes: f.notes ?? [])
             let req = ModelRequest(system: Prompts.system, messages: [ChatMessage(role: .user, text: prompt)])
             var line = "  \(f.name.padding(toLength: 22, withPad: " ", startingAt: 0))"
             do {

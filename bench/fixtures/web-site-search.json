@@ -1,0 +1,364 @@
+{
+ "name": "web-site-search",
+ "task": "Open Google Chrome, go to jobs.example.com and then search for CTO openings",
+ "history": [
+  "open https://jobs.example.com \u2192 ok"
+ ],
+ "screen": {
+  "isBrowser": true,
+  "app": "Google Chrome",
+  "window": "Feed | Example Jobs - Google Chrome",
+  "elements": [
+   {
+    "id": 1,
+    "role": "tab",
+    "label": "Feed | Example Jobs",
+    "frame": [
+     [
+      100.0,
+      25.0
+     ],
+     [
+      200,
+      30
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 2,
+    "role": "button",
+    "label": "Close",
+    "frame": [
+     [
+      280.0,
+      30.0
+     ],
+     [
+      20,
+      20
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 3,
+    "role": "button",
+    "label": "New tab",
+    "frame": [
+     [
+      308.0,
+      28.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 4,
+    "role": "button",
+    "label": "Back",
+    "frame": [
+     [
+      18.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 5,
+    "role": "button",
+    "label": "Forward",
+    "frame": [
+     [
+      48.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 6,
+    "role": "button",
+    "label": "Reload",
+    "frame": [
+     [
+      78.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 7,
+    "role": "field",
+    "label": "Address and search bar",
+    "frame": [
+     [
+      200.0,
+      66.0
+     ],
+     [
+      1000,
+      28
+     ]
+    ],
+    "enabled": true,
+    "focused": false,
+    "value": "jobs.example.com/feed"
+   },
+   {
+    "id": 8,
+    "role": "button",
+    "label": "Bookmark this tab",
+    "frame": [
+     [
+      1208.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 9,
+    "role": "button",
+    "label": "Extensions",
+    "frame": [
+     [
+      1288.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 10,
+    "role": "menu button",
+    "label": "Chrome",
+    "frame": [
+     [
+      1468.0,
+      68.0
+     ],
+     [
+      24,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 11,
+    "role": "link",
+    "label": "Example Jobs",
+    "frame": [
+     [
+      140.0,
+      118.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 12,
+    "role": "combo box",
+    "label": "Search",
+    "frame": [
+     [
+      260.0,
+      113.0
+     ],
+     [
+      280,
+      34
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 13,
+    "role": "link",
+    "label": "Home",
+    "frame": [
+     [
+      660.0,
+      118.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 14,
+    "role": "link",
+    "label": "My Network",
+    "frame": [
+     [
+      740.0,
+      118.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 15,
+    "role": "link",
+    "label": "Jobs",
+    "frame": [
+     [
+      820.0,
+      118.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 16,
+    "role": "button",
+    "label": "Start a post",
+    "frame": [
+     [
+      450.0,
+      200.0
+     ],
+     [
+      500,
+      40
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 17,
+    "role": "text",
+    "label": "Ten lessons from my first year as a founder",
+    "frame": [
+     [
+      450.0,
+      390.0
+     ],
+     [
+      500,
+      20
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 18,
+    "role": "button",
+    "label": "Like",
+    "frame": [
+     [
+      460.0,
+      588.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 19,
+    "role": "button",
+    "label": "Comment",
+    "frame": [
+     [
+      560.0,
+      588.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   }
+  ],
+  "runningApps": [
+   "Finder",
+   "Notes",
+   "Mail",
+   "Safari",
+   "Terminal"
+  ],
+  "screenSize": [
+   1512,
+   982
+  ]
+ },
+ "accept": [
+  {
+   "type": "type",
+   "id": 12,
+   "text_contains": "cto"
+  },
+  {
+   "type": "press",
+   "id": 12
+  },
+  {
+   "type": "open_url",
+   "url_prefix": "https://jobs.example.com/"
+  }
+ ]
+}
