@@ -1,0 +1,142 @@
+{
+ "name": "safari-go-to-site",
+ "task": "Go to wikipedia.org",
+ "screen": {
+  "app": "Safari",
+  "window": "Start Page",
+  "elements": [
+   {
+    "id": 1,
+    "role": "button",
+    "label": "Back",
+    "frame": [
+     [
+      80.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 2,
+    "role": "button",
+    "label": "Forward",
+    "frame": [
+     [
+      110.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 3,
+    "role": "field",
+    "label": "Search or enter website name",
+    "frame": [
+     [
+      456.0,
+      46.0
+     ],
+     [
+      600,
+      28
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 4,
+    "role": "button",
+    "label": "Share",
+    "frame": [
+     [
+      1310.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 5,
+    "role": "button",
+    "label": "New Tab",
+    "frame": [
+     [
+      1360.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 6,
+    "role": "link",
+    "label": "Apple",
+    "frame": [
+     [
+      460.0,
+      288.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   }
+  ],
+  "runningApps": [
+   "Finder",
+   "Notes",
+   "Mail",
+   "Safari",
+   "Terminal"
+  ],
+  "screenSize": [
+   1512,
+   982
+  ]
+ },
+ "accept": [
+  {
+   "type": "open_url",
+   "url_prefix": "http"
+  },
+  {
+   "type": "type",
+   "id": 3,
+   "text_contains": "wikipedia"
+  },
+  {
+   "type": "press",
+   "id": 3
+  },
+  {
+   "type": "key",
+   "combo": "cmd+l"
+  }
+ ]
+}

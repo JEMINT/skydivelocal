@@ -1,0 +1,31 @@
+{
+ "name": "canvas-no-elements",
+ "task": "Draw a circle in the middle of the canvas",
+ "screen": {
+  "app": "Pixelmator Pro",
+  "window": "Untitled",
+  "elements": [],
+  "runningApps": [
+   "Finder",
+   "Notes",
+   "Mail",
+   "Safari",
+   "Terminal"
+  ],
+  "screenSize": [
+   1512,
+   982
+  ]
+ },
+ "accept": [
+  {
+   "type": "look"
+  },
+  {
+   "type": "click"
+  },
+  {
+   "type": "key"
+  }
+ ]
+}

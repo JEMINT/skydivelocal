@@ -1,0 +1,46 @@
+{
+ "name": "launcher-terminal",
+ "task": "Open Notes and write hello in a new note",
+ "launcher": "Terminal",
+ "screen": {
+  "app": "Terminal",
+  "window": "skydivelocal \u2014 zsh",
+  "elements": [
+   {
+    "id": 1,
+    "role": "text area",
+    "label": "",
+    "frame": [
+     [
+      56.0,
+      100.0
+     ],
+     [
+      1400,
+      800
+     ]
+    ],
+    "enabled": true,
+    "focused": false,
+    "value": "$ skydivelocal \"Open Notes and write hello in a new note\""
+   }
+  ],
+  "runningApps": [
+   "Finder",
+   "Notes",
+   "Mail",
+   "Safari",
+   "Terminal"
+  ],
+  "screenSize": [
+   1512,
+   982
+  ]
+ },
+ "accept": [
+  {
+   "type": "open_app",
+   "name": "Notes"
+  }
+ ]
+}

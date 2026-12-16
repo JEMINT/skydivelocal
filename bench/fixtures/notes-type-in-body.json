@@ -1,0 +1,99 @@
+{
+ "name": "notes-type-in-body",
+ "task": "Write 'meeting at 3pm' in this note",
+ "screen": {
+  "app": "Notes",
+  "window": "Notes",
+  "elements": [
+   {
+    "id": 1,
+    "role": "button",
+    "label": "New Note",
+    "frame": [
+     [
+      520.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 2,
+    "role": "search field",
+    "label": "Search",
+    "frame": [
+     [
+      1200.0,
+      49.0
+     ],
+     [
+      200,
+      22
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 3,
+    "role": "row",
+    "label": "New Note",
+    "frame": [
+     [
+      300.0,
+      130.0
+     ],
+     [
+      240,
+      40
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 4,
+    "role": "text area",
+    "label": "",
+    "frame": [
+     [
+      650.0,
+      200.0
+     ],
+     [
+      700,
+      600
+     ]
+    ],
+    "enabled": true,
+    "focused": true
+   }
+  ],
+  "runningApps": [
+   "Finder",
+   "Notes",
+   "Mail",
+   "Safari",
+   "Terminal"
+  ],
+  "screenSize": [
+   1512,
+   982
+  ]
+ },
+ "accept": [
+  {
+   "type": "type",
+   "text_contains": "meeting at 3pm"
+  },
+  {
+   "type": "press",
+   "id": 4
+  }
+ ]
+}

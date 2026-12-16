@@ -1,0 +1,154 @@
+{
+ "name": "mail-compose",
+ "task": "Start an email to sam@example.com with subject Lunch",
+ "screen": {
+  "app": "Mail",
+  "window": "Inbox \u2013 iCloud",
+  "elements": [
+   {
+    "id": 1,
+    "role": "button",
+    "label": "Get Mail",
+    "frame": [
+     [
+      200.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 2,
+    "role": "button",
+    "label": "New Message",
+    "frame": [
+     [
+      250.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 3,
+    "role": "button",
+    "label": "Archive",
+    "frame": [
+     [
+      380.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 4,
+    "role": "button",
+    "label": "Delete",
+    "frame": [
+     [
+      430.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 5,
+    "role": "search field",
+    "label": "Search",
+    "frame": [
+     [
+      1200.0,
+      49.0
+     ],
+     [
+      200,
+      22
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 6,
+    "role": "row",
+    "label": "Priya Shah \u2013 Project notes",
+    "frame": [
+     [
+      300.0,
+      135.0
+     ],
+     [
+      400,
+      50
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 7,
+    "role": "row",
+    "label": "Newsletter \u2013 Weekly digest",
+    "frame": [
+     [
+      300.0,
+      190.0
+     ],
+     [
+      400,
+      50
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   }
+  ],
+  "runningApps": [
+   "Finder",
+   "Notes",
+   "Mail",
+   "Safari",
+   "Terminal"
+  ],
+  "screenSize": [
+   1512,
+   982
+  ]
+ },
+ "accept": [
+  {
+   "type": "open_url",
+   "url_prefix": "mailto:sam@example.com"
+  },
+  {
+   "type": "press",
+   "id": 2
+  },
+  {
+   "type": "key",
+   "combo": "cmd+n"
+  }
+ ]
+}

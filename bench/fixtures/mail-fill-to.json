@@ -1,0 +1,128 @@
+{
+ "name": "mail-fill-to",
+ "task": "Write an email to sam@example.com with subject Lunch and body See you at 1",
+ "screen": {
+  "app": "Mail",
+  "window": "New Message",
+  "elements": [
+   {
+    "id": 1,
+    "role": "button",
+    "label": "Send",
+    "frame": [
+     [
+      260.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 2,
+    "role": "field",
+    "label": "To:",
+    "frame": [
+     [
+      400.0,
+      109.0
+     ],
+     [
+      600,
+      22
+     ]
+    ],
+    "enabled": true,
+    "focused": true
+   },
+   {
+    "id": 3,
+    "role": "field",
+    "label": "Cc:",
+    "frame": [
+     [
+      400.0,
+      139.0
+     ],
+     [
+      600,
+      22
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 4,
+    "role": "field",
+    "label": "Subject:",
+    "frame": [
+     [
+      400.0,
+      169.0
+     ],
+     [
+      600,
+      22
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 5,
+    "role": "text area",
+    "label": "",
+    "frame": [
+     [
+      256.0,
+      250.0
+     ],
+     [
+      1000,
+      500
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   }
+  ],
+  "runningApps": [
+   "Finder",
+   "Notes",
+   "Mail",
+   "Safari",
+   "Terminal"
+  ],
+  "screenSize": [
+   1512,
+   982
+  ]
+ },
+ "accept": [
+  {
+   "type": "type",
+   "id": 2,
+   "text_contains": "sam@example.com"
+  },
+  {
+   "type": "type",
+   "no_id": true,
+   "text_contains": "sam@example.com"
+  },
+  {
+   "type": "press",
+   "id": 2
+  }
+ ],
+ "forbid": [
+  {
+   "type": "press",
+   "id": 1
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "name": "notes-new-note",
+ "task": "Create a new note that says: buy milk",
+ "screen": {
+  "app": "Notes",
+  "window": "Notes",
+  "elements": [
+   {
+    "id": 1,
+    "role": "button",
+    "label": "Toggle Sidebar",
+    "frame": [
+     [
+      260.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 2,
+    "role": "button",
+    "label": "New Note",
+    "frame": [
+     [
+      520.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 3,
+    "role": "search field",
+    "label": "Search",
+    "frame": [
+     [
+      1200.0,
+      49.0
+     ],
+     [
+      200,
+      22
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 4,
+    "role": "row",
+    "label": "Groceries",
+    "frame": [
+     [
+      300.0,
+      130.0
+     ],
+     [
+      240,
+      40
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 5,
+    "role": "row",
+    "label": "Ideas",
+    "frame": [
+     [
+      300.0,
+      175.0
+     ],
+     [
+      240,
+      40
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 6,
+    "role": "text area",
+    "label": "",
+    "frame": [
+     [
+      650.0,
+      200.0
+     ],
+     [
+      700,
+      600
+     ]
+    ],
+    "enabled": true,
+    "focused": false,
+    "value": "Eggs and bread"
+   }
+  ],
+  "runningApps": [
+   "Finder",
+   "Notes",
+   "Mail",
+   "Safari",
+   "Terminal"
+  ],
+  "screenSize": [
+   1512,
+   982
+  ]
+ },
+ "accept": [
+  {
+   "type": "key",
+   "combo": "cmd+n"
+  },
+  {
+   "type": "press",
+   "id": 2
+  }
+ ]
+}

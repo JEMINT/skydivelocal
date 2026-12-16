@@ -1,0 +1,154 @@
+{
+ "name": "calculator-math",
+ "task": "Use Calculator to work out 7 times 8",
+ "screen": {
+  "app": "Calculator",
+  "window": "Calculator",
+  "elements": [
+   {
+    "id": 1,
+    "role": "text",
+    "label": "0",
+    "frame": [
+     [
+      100.0,
+      60.0
+     ],
+     [
+      200,
+      40
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 2,
+    "role": "button",
+    "label": "All Clear",
+    "frame": [
+     [
+      35.0,
+      115.0
+     ],
+     [
+      50,
+      50
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 3,
+    "role": "button",
+    "label": "7",
+    "frame": [
+     [
+      35.0,
+      175.0
+     ],
+     [
+      50,
+      50
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 4,
+    "role": "button",
+    "label": "8",
+    "frame": [
+     [
+      95.0,
+      175.0
+     ],
+     [
+      50,
+      50
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 5,
+    "role": "button",
+    "label": "9",
+    "frame": [
+     [
+      155.0,
+      175.0
+     ],
+     [
+      50,
+      50
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 6,
+    "role": "button",
+    "label": "Multiply",
+    "frame": [
+     [
+      215.0,
+      175.0
+     ],
+     [
+      50,
+      50
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 7,
+    "role": "button",
+    "label": "Equals",
+    "frame": [
+     [
+      215.0,
+      355.0
+     ],
+     [
+      50,
+      50
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   }
+  ],
+  "runningApps": [
+   "Finder",
+   "Notes",
+   "Mail",
+   "Safari",
+   "Terminal"
+  ],
+  "screenSize": [
+   1512,
+   982
+  ]
+ },
+ "accept": [
+  {
+   "type": "press",
+   "id": 3
+  },
+  {
+   "type": "type",
+   "text_contains": "7"
+  },
+  {
+   "type": "press",
+   "id": 2
+  }
+ ]
+}

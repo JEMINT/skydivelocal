@@ -1,0 +1,146 @@
+{
+ "name": "finder-new-folder",
+ "task": "Make a new folder in this Finder window",
+ "screen": {
+  "app": "Finder",
+  "window": "Documents",
+  "elements": [
+   {
+    "id": 1,
+    "role": "button",
+    "label": "Back",
+    "frame": [
+     [
+      190.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 2,
+    "role": "button",
+    "label": "Forward",
+    "frame": [
+     [
+      220.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 3,
+    "role": "popup",
+    "label": "View",
+    "frame": [
+     [
+      560.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 4,
+    "role": "button",
+    "label": "Share",
+    "frame": [
+     [
+      660.0,
+      48.0
+     ],
+     [
+      80,
+      24
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 5,
+    "role": "search field",
+    "label": "Search",
+    "frame": [
+     [
+      1200.0,
+      49.0
+     ],
+     [
+      200,
+      22
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 6,
+    "role": "row",
+    "label": "Invoices",
+    "frame": [
+     [
+      350.0,
+      149.0
+     ],
+     [
+      300,
+      22
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   },
+   {
+    "id": 7,
+    "role": "row",
+    "label": "Taxes 2026",
+    "frame": [
+     [
+      350.0,
+      174.0
+     ],
+     [
+      300,
+      22
+     ]
+    ],
+    "enabled": true,
+    "focused": false
+   }
+  ],
+  "runningApps": [
+   "Finder",
+   "Notes",
+   "Mail",
+   "Safari",
+   "Terminal"
+  ],
+  "screenSize": [
+   1512,
+   982
+  ]
+ },
+ "accept": [
+  {
+   "type": "key",
+   "combo": "shift+cmd+n"
+  }
+ ]
+}
