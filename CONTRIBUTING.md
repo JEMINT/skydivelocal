@@ -7,9 +7,11 @@ Thanks for helping. SkydiveLocal gets better in three ways: faster, safer, and a
 ```bash
 git clone https://github.com/JEMINT/skydivelocal.git && cd skydivelocal
 swift build
-./scripts/test.sh            # unit tests, no permissions needed
-swift run skydivelocal doctor    # checks permissions and your model
+./scripts/test.sh
+swift run skydivelocal doctor
 ```
+
+`test.sh` runs the unit tests and needs no permissions. `doctor` checks your permissions and your model.
 
 You need macOS 14 or later and Swift 5.10 or later. Voice needs macOS 26. The Command Line Tools are enough; you don't need full Xcode. For a local model, install [Ollama](https://ollama.com) and run `ollama pull qwen3-vl:8b`.
 

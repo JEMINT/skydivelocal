@@ -32,9 +32,12 @@ The next two need no macOS permissions. Both were made with [scripts/terminal-gi
 
 ```bash
 swift build -c release
-.build/release/skydivelocal doctor --fix   # turns on the permissions it needs
-ollama pull qwen3-vl:8b                # the default; needs a recent Ollama
+ollama pull qwen3-vl:8b
+export PATH="$PWD/.build/release:$PATH"
+skydivelocal doctor --fix
 ```
+
+The model needs a recent Ollama. The `export` line lets you type `skydivelocal` in this Terminal window, and `doctor --fix` asks for the permissions it needs.
 
 Grant **Accessibility** and **Screen & System Audio Recording** to the app you run SkydiveLocal from (Terminal, iTerm, or VS Code), then restart that app.
 
@@ -47,7 +50,7 @@ To stop a demo at any point, move the mouse or press Escape twice.
 ## 1. Just talk
 
 ```bash
-.build/release/skydivelocal talk
+skydivelocal talk
 ```
 
 Tap an Option key and say: **"Open TextEdit and type a small poem."**
@@ -154,9 +157,11 @@ scripts/record-demo.sh injection 40 -- "summarise this page in one line"
 ## 6. Same task, local and cloud
 
 ```bash
-skydivelocal "open Calculator and work out 7 times 8"                                                  # local (Ollama)
-SKYDIVELOCAL_BACKEND=anthropic ANTHROPIC_API_KEY=… skydivelocal "open Calculator and work out 7 times 8"   # cloud
+skydivelocal "open Calculator and work out 7 times 8"
+SKYDIVELOCAL_BACKEND=anthropic ANTHROPIC_API_KEY=… skydivelocal "open Calculator and work out 7 times 8"
 ```
+
+The first runs locally on Ollama, the second in the cloud.
 
 **What to watch for:** the summary line compares the two runs on actions per minute and total time. Local keeps everything on your Mac. Cloud is usually faster and more accurate on long tasks, but it sends the screen text to the provider.
 

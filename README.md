@@ -10,13 +10,21 @@
 
 SkydiveLocal is an open-source agent that operates your Mac's apps for you. It is inspired by OpenAI's Skydive, and is an independent project, not made or endorsed by OpenAI. It presses buttons, fills in fields, uses shortcuts and opens apps. It runs a local model through [Ollama](https://ollama.com) by default, and one setting switches it to any frontier model when you want more power.
 
+**Talk to it:**
+
+```bash
+skydivelocal talk
+```
+
+Tap an **Option** key and say: *"Open TextEdit and type a small poem."*
+
+**Or type it:**
+
 ```bash
 skydivelocal "open TextEdit, make a new document and write a shopping list: milk, eggs, coffee"
 ```
 
-Or say it. Run `skydivelocal talk`, tap an Option key, and speak:
-
-> "Open TextEdit and type a small poem."
+New here? Start with the [quick start](#quick-start).
 
 Each step prints how long SkydiveLocal spent seeing, thinking and acting. The run ends with a speed line showing actions per minute. Recorded runs are in [docs/DEMO.md](docs/DEMO.md).
 
@@ -56,23 +64,38 @@ The full design is in [docs/DESIGN_FLOW.md](docs/DESIGN_FLOW.md).
 
 Requires macOS 14 or later, Swift 5.10 or later (the Xcode Command Line Tools are enough), and Ollama.
 
+**1. Build it and get the model** (about 6 GB; needs a recent Ollama):
+
 ```bash
 git clone https://github.com/JEMINT/skydivelocal.git && cd skydivelocal
 swift build -c release
-ollama pull qwen3-vl:8b                # about 6 GB; needs a recent Ollama
-.build/release/skydivelocal doctor --fix   # checks and requests permissions
-.build/release/skydivelocal "open Notes and write hello"
+ollama pull qwen3-vl:8b
 ```
 
-The first time, macOS asks you to allow **Accessibility** for the app you run SkydiveLocal from (Terminal, iTerm, VS Code). Turn it on and restart that app. **Screen Recording** is only needed for the screenshot fallback.
+**2. Use the short name** in this Terminal window, and turn on the permissions:
+
+```bash
+export PATH="$PWD/.build/release:$PATH"
+skydivelocal doctor --fix
+```
+
+**3. Talk to it** (macOS 26):
+
+```bash
+skydivelocal talk
+```
+
+**Or type:**
+
+```bash
+skydivelocal "open Notes and write hello"
+```
+
+The first time, macOS asks you to allow **Accessibility** for the app you run SkydiveLocal from (Terminal, iTerm, VS Code). Turn it on, restart that app, go back to the `skydivelocal` folder and run the `export` line again. **Screen Recording** is only needed for the screenshot fallback.
 
 ### Use your voice
 
-```bash
-.build/release/skydivelocal talk
-```
-
-Needs macOS 26. The first time, macOS asks for the **Microphone** and downloads its speech model from Apple once.
+Run `skydivelocal talk`. It needs macOS 26. The first time, macOS asks for the **Microphone** and downloads its speech model from Apple once.
 
 1. Tap either **Option** key and say what you want. SkydiveLocal starts 1.4 seconds after you stop talking. You can also hold the key while you talk.
 2. A bar at the bottom of the screen shows your words, then what SkydiveLocal is doing.
@@ -83,8 +106,8 @@ Needs macOS 26. The first time, macOS asks for the **Microphone** and downloads 
 
 | Command | What it does |
 |---|---|
-| `skydivelocal "…"` | Do a task |
-| `skydivelocal talk` | Say it instead (needs macOS 26) |
+| `skydivelocal talk` | Say what you want (needs macOS 26) |
+| `skydivelocal "…"` | Type what you want |
 | `skydivelocal "summarise this page"` | Reads the page or document in front and gives you the answer |
 | `skydivelocal --dry-run "…"` | Show the actions without doing them |
 | `skydivelocal screen --app Notes` | Show exactly what SkydiveLocal sees in an app. Add `--redact` to hide personal text |
