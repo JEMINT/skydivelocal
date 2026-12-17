@@ -6,7 +6,7 @@
   <a href="docs/media/talk.mp4"><img src="docs/media/talk.gif" width="100%" alt="Someone asks their Mac out loud for a poem. SkydiveLocal opens TextEdit, writes the poem and copies it, with its own log on the left"></a>
 </p>
 
-<p align="center"><em>"Open TextEdit and write a poem on rains, and once you write the poem, copy the entire poem."<br>A real run at real speed: 28 seconds on an M5 MacBook with 16 GB, with a local 8B model. No cloud, no API key.<br><a href="docs/media/talk.mp4">Watch it with sound</a> (50 seconds).</em></p>
+<p align="center"><em>"Open TextEdit and write a poem on rains, and once you write the poem, copy the entire poem."<br>A real run at real speed: 28 seconds on an M5 MacBook with 16 GB, with a local 8B model. No cloud, no API key.<br><a href="docs/media/talk.mp4">Watch it with sound</a> (50 seconds), or <a href="https://www.youtube.com/watch?v=R19PYmnj73g">see the full 5-minute demo on YouTube</a>.</em></p>
 
 SkydiveLocal is an open-source agent that operates your Mac's apps for you. It is inspired by OpenAI's Skydive, and is an independent project, not made or endorsed by OpenAI. It presses buttons, fills in fields, uses shortcuts and opens apps. It runs a local model through [Ollama](https://ollama.com) by default, and one setting switches it to any frontier model when you want more power.
 

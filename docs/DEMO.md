@@ -12,6 +12,8 @@ Each recording comes from a real run on a real Mac. The voice demo uses the Mac'
 
 [Watch it with sound](media/talk.mp4) (50 seconds). It plays at real speed and is cut from a longer recording, without any cuts inside the run. The page in the background is OpenAI's announcement of Skydive, the product that inspired this project.
 
+[The full 5-minute demo is on YouTube](https://www.youtube.com/watch?v=R19PYmnj73g). It also shows a Gmail test that didn't finish: SkydiveLocal opened Gmail, started an email and filled in a recipient, but it didn't paste the poem or send the email, and still reported the task as done.
+
 **A document in TextEdit.** SkydiveLocal opens the app, makes a new document, types the list, reads it back to check it's there, and stops. 3 actions in 13.1 seconds, of which 11.4 were the model thinking (qwen2.5:7b, M5, 16 GB).
 
 ```bash
