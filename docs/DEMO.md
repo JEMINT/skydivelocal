@@ -2,9 +2,15 @@
 
 Six short demos that show what SkydiveLocal does, and what it refuses to do. You can run each one yourself.
 
-Each recording comes from a real run on a real Mac. The typed demos use [scripts/record-demo.sh](../scripts/record-demo.sh). A demo has a recording only after it has been run and captured; none of the clips here are mock-ups.
+Each recording comes from a real run on a real Mac. The voice demo uses the Mac's own screen recorder, and the typed demos use [scripts/record-demo.sh](../scripts/record-demo.sh). A demo has a recording only after it has been run and captured; none of the clips here are mock-ups.
 
 ## Recorded so far
+
+**Just talk.** One spoken sentence: "Open TextEdit and write a poem on rains, and once you write the poem, copy the entire poem." SkydiveLocal opens the app, makes a new document, types the poem line by line, reads each line back, then selects and copies it all. 28 seconds (qwen3-vl:8b, M5, 16 GB).
+
+[![SkydiveLocal writing a poem from a spoken request](media/talk.gif)](media/talk.mp4)
+
+[Watch it with sound](media/talk.mp4) (50 seconds). It plays at real speed and is cut from a longer recording, without any cuts inside the run. The page in the background is OpenAI's announcement of Skydive, the product that inspired this project.
 
 **A document in TextEdit.** SkydiveLocal opens the app, makes a new document, types the list, reads it back to check it's there, and stops. 3 actions in 13.1 seconds, of which 11.4 were the model thinking (qwen2.5:7b, M5, 16 GB).
 
@@ -33,11 +39,12 @@ The next two need no macOS permissions. Both were made with [scripts/terminal-gi
 ```bash
 swift build -c release
 ollama pull qwen3-vl:8b
-export PATH="$PWD/.build/release:$PATH"
+echo "export PATH=\"$PWD/.build/release:\$PATH\"" >> ~/.zshrc
+source ~/.zshrc
 skydivelocal doctor --fix
 ```
 
-The model needs a recent Ollama. The `export` line lets you type `skydivelocal` in this Terminal window, and `doctor --fix` asks for the permissions it needs.
+Run these in the `skydivelocal` folder. The model needs a recent Ollama. The `echo` line lets you type `skydivelocal` in any Terminal window, and `doctor --fix` asks for the permissions it needs.
 
 Grant **Accessibility** and **Screen & System Audio Recording** to the app you run SkydiveLocal from (Terminal, iTerm, or VS Code), then restart that app.
 
@@ -60,6 +67,7 @@ Tap an Option key and say: **"Open TextEdit and type a small poem."**
 - TextEdit can come to the front before you finish the sentence.
 - Speech to text may hear "text edit". SkydiveLocal corrects it to the app's real name.
 - SkydiveLocal makes a new document, types the poem, reads each line back (`✓ checked`) and stops. This took 16 seconds in a live test (qwen3-vl:8b, M5, 16 GB).
+- Add "and copy the entire poem" for the longer version in the recording above.
 
 **Try stopping it:** tap the key and say "stop", or move the mouse.
 
@@ -73,9 +81,9 @@ Tap an Option key and say: **"Open TextEdit and type a small poem."**
 6. Wait for the green "✓", then stop the recording.
 7. Watch the whole clip with sound before you publish it.
 
-A GIF has no sound, so the README needs the MP4 for the voice and a GIF for the preview.
+A GIF has no sound, so the README shows a GIF and links to the MP4 for the voice.
 
-**Recording:** `docs/media/talk.mp4` (not recorded yet)
+**Recording:** [talk.mp4](media/talk.mp4)
 
 ## 2. Write a note
 

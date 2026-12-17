@@ -3,10 +3,10 @@
 **Talk to your Mac, or type. It does the work. On your own machine, for free, with nothing leaving it.**
 
 <p align="center">
-  <img src="docs/media/textedit.gif" width="100%" alt="SkydiveLocal opens TextEdit, makes a new document and types a shopping list, with its own log beside it">
+  <a href="docs/media/talk.mp4"><img src="docs/media/talk.gif" width="100%" alt="Someone asks their Mac out loud for a poem. SkydiveLocal opens TextEdit, writes the poem and copies it, with its own log on the left"></a>
 </p>
 
-<p align="center"><em>One sentence in, a finished document out. A real run at real speed: 13 seconds on an M5 MacBook with 16 GB,<br>with a local 7B model. No cloud, no API key. The clip shows the project's earlier working name.</em></p>
+<p align="center"><em>"Open TextEdit and write a poem on rains, and once you write the poem, copy the entire poem."<br>A real run at real speed: 28 seconds on an M5 MacBook with 16 GB, with a local 8B model. No cloud, no API key.<br><a href="docs/media/talk.mp4">Watch it with sound</a> (50 seconds).</em></p>
 
 SkydiveLocal is an open-source agent that operates your Mac's apps for you. It is inspired by OpenAI's Skydive, and is an independent project, not made or endorsed by OpenAI. It presses buttons, fills in fields, uses shortcuts and opens apps. It runs a local model through [Ollama](https://ollama.com) by default, and one setting switches it to any frontier model when you want more power.
 
@@ -31,7 +31,7 @@ Each step prints how long SkydiveLocal spent seeing, thinking and acting. The ru
 > **Status: v0.1, early.**
 > - **Built:** typed commands, voice (`skydivelocal talk`, macOS 26), the safety rules, the kill switch, the model switch, and the benchmark.
 > - **Works best on:** short tasks in standard Mac apps, such as writing a note or a document.
-> - **New, and not proven on live sites yet:** web pages. It can read a page in your browser, search inside a site, open an email and summarise it. It passes saved test screens of these tasks, but we have no live success rate yet.
+> - **New, and not reliable yet:** web pages. It can read a page in your browser, search inside a site, open an email and summarise it, and it passes saved test screens of these tasks. In a live Gmail test it opened Gmail, started an email and filled in a recipient, but it didn't paste the text it was asked to, and still reported the task as done. Check its work on web pages.
 > - **Not built yet:** the overlay that shows you where to click, and the menu-bar app (see the [roadmap](#roadmap)).
 
 ---
@@ -72,10 +72,11 @@ swift build -c release
 ollama pull qwen3-vl:8b
 ```
 
-**2. Use the short name** in this Terminal window, and turn on the permissions:
+**2. Set up the short name** `skydivelocal`, and turn on the permissions. Run this in the `skydivelocal` folder:
 
 ```bash
-export PATH="$PWD/.build/release:$PATH"
+echo "export PATH=\"$PWD/.build/release:\$PATH\"" >> ~/.zshrc
+source ~/.zshrc
 skydivelocal doctor --fix
 ```
 
@@ -91,7 +92,7 @@ skydivelocal talk
 skydivelocal "open Notes and write hello"
 ```
 
-The first time, macOS asks you to allow **Accessibility** for the app you run SkydiveLocal from (Terminal, iTerm, VS Code). Turn it on, restart that app, go back to the `skydivelocal` folder and run the `export` line again. **Screen Recording** is only needed for the screenshot fallback.
+The first time, macOS asks you to allow **Accessibility** for the app you run SkydiveLocal from (Terminal, iTerm, VS Code). Turn it on, then restart that app. The short name keeps working in every new window. **Screen Recording** is only needed for the screenshot fallback.
 
 ### Use your voice
 
@@ -194,7 +195,8 @@ You can add your Mac and your model to the table: run `skydivelocal-bench --mode
 - [x] Offline benchmark with a prompt-injection case
 - [x] Qwen3-VL-8B as the default local model
 - [x] Voice: tap a key and talk, talk again to interrupt (`skydivelocal talk`)
-- [ ] A voice demo with sound, more recorded demos, and an end-to-end task benchmark
+- [x] A voice demo with sound
+- [ ] More recorded demos, and an end-to-end task benchmark
 - [x] Read web pages: search a site, open an email, summarise or answer from a page
 - [ ] A measured success rate on live web tasks
 - [ ] Live streaming backend (voice and screen changes over one open connection)
